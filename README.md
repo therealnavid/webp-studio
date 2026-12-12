@@ -4,7 +4,7 @@
 
 Convert JPG and PNG to WebP online, compress images in bulk, resize product photos and remove simple logo backgrounds. WebP Studio is a free, open-source, bilingual browser-based image optimizer for WordPress and online stores. No image uploads required.
 
-[Free online WebP converter](https://ohenry4991.github.io/webp-studio/en/) · [Persian tool](https://ohenry4991.github.io/webp-studio/) · [Releases](https://github.com/ohenry4991/webp-studio/releases) · [MIT License](LICENSE)
+[Free online WebP converter](https://therealnavid.github.io/webp-studio/en/) · [Persian tool](https://therealnavid.github.io/webp-studio/) · [Releases](https://github.com/therealnavid/webp-studio/releases) · [MIT License](LICENSE)
 
 ## Features
 
@@ -44,11 +44,11 @@ To run the tool locally, download the source files, open a terminal in the proje
 
 ## Latest release
 
-Version 1.1.1 introduces dedicated English and Persian pages, improved documentation and expanded help. Existing conversion features are unchanged. See [all releases](https://github.com/ohenry4991/webp-studio/releases) for details.
+Version 1.1.1 introduces dedicated English and Persian pages, improved documentation and expanded help. Existing conversion features are unchanged. See [all releases](https://github.com/therealnavid/webp-studio/releases) for details.
 
 ## Feedback and contributions
 
-Report bugs or suggest improvements through [GitHub Issues](https://github.com/ohenry4991/webp-studio/issues). Pull requests are welcome.
+Report bugs or suggest improvements through [GitHub Issues](https://github.com/therealnavid/webp-studio/issues). Pull requests are welcome.
 
 ## License
 
