@@ -1,1 +1,200 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b60"><title>تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر | WebP Studio</title><meta name="description" content="تبدیل رایگان JPG و PNG به WebP، کاهش حجم و تغییر ابعاد گروهی عکس‌ها و حذف پس‌زمینه ساده لوگو؛ بدون آپلود تصویر و با پردازش در مرورگر."><link rel="canonical" href="https://therealnavid.github.io/webp-studio/"><link rel="alternate" hreflang="fa" href="https://therealnavid.github.io/webp-studio/"><link rel="alternate" hreflang="en" href="https://therealnavid.github.io/webp-studio/en/"><link rel="alternate" hreflang="x-default" href="https://therealnavid.github.io/webp-studio/"><meta property="og:type" content="website"><meta property="og:title" content="تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر | WebP Studio"><meta property="og:description" content="تبدیل رایگان JPG و PNG به WebP، کاهش حجم و تغییر ابعاد گروهی عکس‌ها و حذف پس‌زمینه ساده لوگو؛ بدون آپلود تصویر و با پردازش در مرورگر."><meta property="og:url" content="https://therealnavid.github.io/webp-studio/"><meta property="og:image" content="https://therealnavid.github.io/webp-studio/icon-512.png"><meta property="og:locale" content="fa_IR"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "WebP Studio", "url": "https://therealnavid.github.io/webp-studio/", "description": "تبدیل رایگان JPG و PNG به WebP، کاهش حجم و تغییر ابعاد گروهی عکس‌ها و حذف پس‌زمینه ساده لوگو؛ بدون آپلود تصویر و با پردازش در مرورگر.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (modern web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}, "inLanguage": "fa"}</script><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head><body><header><div class="brand"><img src="icon.svg" alt=""><div><h1>تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر</h1><small data-t="tag"></small></div></div><div class="actions"><button id="lang">EN</button><button id="theme" aria-label="Theme">◐</button></div></header><main><aside class="settings-panel"><div class="settings-heading"><h2 data-t="settings"></h2></div><div class="preset-panel"><label data-t="presetSection" for="presets"></label><div class="pair"><button data-t="savePreset" id="savePreset"></button><select aria-label="Presets" id="presets"></select></div></div><details class="settings-group" open=""><summary><span aria-hidden="true" class="section-icon">◉</span><span data-t="compressionSection"></span><span aria-hidden="true" class="section-chevron"></span></summary><div class="settings-body"><label><span data-t="quality"></span><output id="qout">85%</output><input id="quality" max="100" min="1" type="range" value="85"/></label><label><span data-t="target"></span><input id="target" min="0" placeholder="0" type="number" value="0"/></label></div></details><details class="settings-group" open=""><summary><span aria-hidden="true" class="section-icon">↔</span><span data-t="dimensionsSection"></span><span aria-hidden="true" class="section-chevron"></span></summary><div class="settings-body"><label><span data-t="maxSide"></span><select id="maxSide"><option data-t="noLimit" value="0"></option><option value="64">64 px</option><option value="96">96 px</option><option value="100">100 px</option><option value="128">128 px</option><option value="150">150 px</option><option value="200">200 px</option><option value="256">256 px</option><option value="300">300 px</option><option value="320">320 px</option><option value="400">400 px</option><option value="480">480 px</option><option value="512">512 px</option><option value="600">600 px</option><option value="640">640 px</option><option value="720">720 px</option><option value="768">768 px</option><option value="800">800 px</option><option value="900">900 px</option><option value="1000">1000 px</option><option value="1024">1024 px</option><option value="1080">1080 px</option><option value="1200">1200 px</option><option value="1280">1280 px</option><option value="1366">1366 px</option><option value="1440">1440 px</option><option value="1500">1500 px</option><option value="1600">1600 px</option><option value="1920">1920 px</option><option value="2000">2000 px</option><option value="2048">2048 px</option><option value="2160">2160 px</option><option value="2400">2400 px</option><option value="2560">2560 px</option><option value="3000">3000 px</option><option value="3200">3200 px</option><option value="3840">3840 px</option><option value="4000">4000 px</option><option value="4096">4096 px</option></select><small data-t="maxSideHelp"></small></label><label><span data-t="mode"></span><select id="mode"><option data-t="fit" value="fit"></option><option data-t="crop" value="crop"></option><option data-t="pad" value="pad"></option><option data-t="stretch" value="stretch"></option></select></label><div class="pair"><label><span data-t="width"></span><input id="width" max="16383" min="0" type="number" value="0"/></label><label><span data-t="height"></span><input id="height" max="16383" min="0" type="number" value="0"/></label></div><label class="check"><input checked="" id="noUpscale" type="checkbox"/><span data-t="noUpscale"></span></label><label><span data-t="padding"></span><input id="padding" max="40" min="0" type="number" value="0"/></label></div></details><details class="settings-group"><summary><span aria-hidden="true" class="section-icon">◧</span><span data-t="backgroundSection"></span><span aria-hidden="true" class="section-chevron"></span></summary><div class="settings-body"><label><span data-t="background"></span><select id="background"><option data-t="transparent" value="transparent"></option><option data-t="white" value="white"></option><option data-t="custom" value="custom"></option></select></label><label class="color-option"><span data-t="outputColor"></span><input id="color" type="color" value="#ffffff"/></label></div></details><details class="settings-group"><summary><span aria-hidden="true" class="section-icon">◌</span><span data-t="removeBgTitle"></span><span aria-hidden="true" class="section-chevron"></span></summary><div class="settings-body"><div class="removal"><label><span data-t="removeBg"></span><select id="removeBg"><option data-t="none" value="none"></option><option data-t="white" value="white"></option><option data-t="black" value="black"></option><option data-t="custom" value="custom"></option></select></label><label><span data-t="removeColor"></span><input id="removeColor" type="color" value="#ffffff"/></label><label><span data-t="tolerance"></span><input id="tolerance" max="100" min="0" type="number" value="20"/></label><label><span data-t="feather"></span><input id="feather" max="100" min="0" type="number" value="15"/></label><label class="check"><input checked="" id="edgeOnly" type="checkbox"/><span data-t="edgeOnly"></span></label><small data-t="removeHelp"></small></div></div></details><details class="settings-group"><summary><span aria-hidden="true" class="section-icon">Aa</span><span data-t="namingSection"></span><span aria-hidden="true" class="section-chevron"></span></summary><div class="settings-body"><label><span data-t="prefix"></span><input id="prefix" type="text"/></label><label><span data-t="suffix"></span><input id="suffix" type="text"/></label><label class="check"><input id="numbering" type="checkbox"/><span data-t="numbering"></span></label></div></details><button data-t="reset" id="reset"></button></aside><section class="workspace"><div id="drop" tabindex="0" role="button"><div class="uploadIcon">↑</div><h2 data-t="drop"></h2><p data-t="formats"></p><button id="choose" class="primary" data-t="choose"></button><input id="files" type="file" accept="image/*,.svg,.bmp,.avif,.ico" multiple hidden></div><div class="toolbar"><div><strong id="count">0</strong> <span data-t="images"></span></div><div class="actions"><button id="clear" data-t="clear"></button><button id="convert" class="primary" data-t="convert"></button><button id="zip" data-t="zip"></button></div></div><div class="stats"><div><small data-t="original"></small><strong id="totalIn">0 KB</strong></div><div><small data-t="result"></small><strong id="totalOut">—</strong></div><div><small data-t="saved"></small><strong id="saved">—</strong></div></div><progress id="progress" max="1" value="0" hidden></progress><p id="status" role="status" aria-live="polite"></p><div id="list"></div></section></main><section class="seo-content" lang="fa" dir="rtl"><h2>درباره وب‌پی استودیو</h2><p>وب‌پی استودیو ابزاری رایگان و متن‌باز برای تبدیل گروهی عکس‌ها به WebP، کاهش حجم تصاویر و تغییر ابعاد آن‌هاست. پردازش روی دستگاه شما انجام می‌شود و نیازی به ارسال عکس به سرور نیست.</p><h3>تبدیل JPG و PNG به WebP</h3><p>تصاویر را انتخاب کنید، کیفیت و حداکثر ضلع را تنظیم کنید و تبدیل را بزنید. خروجی‌ها را تکی یا در یک فایل ZIP دانلود کنید. پشتیبانی از سایر فرمت‌ها به مرورگر بستگی دارد.</p><h3>بهینه‌سازی تصاویر وردپرس و فروشگاه اینترنتی</h3><p>برای عکس محصول، آیکون دسته‌بندی یا بنر، ابعاد متناسب با محل نمایش را انتخاب کنید. حجم هدف را بر حسب کیلوبایت مشخص کنید؛ رسیدن به آن همیشه ممکن نیست.</p><h3>حذف پس‌زمینه لوگو</h3><p>رنگ سفید، مشکی یا دلخواه را برای حذف انتخاب کنید و پس‌زمینه خروجی را شفاف قرار دهید. حساسیت و نرمی لبه‌ها را تنظیم کنید. این روش مبتنی بر رنگ است، نه هوش مصنوعی، و برای پس‌زمینه‌های ساده مناسب است.</p><h3>سوالات متداول</h3><details><summary>آیا تصاویر آپلود می‌شوند؟</summary><p>خیر، تبدیل تصاویر در مرورگر انجام می‌شود. فونت فارسی ممکن است از Google Fonts دریافت شود.</p></details><details><summary>آیا بدون اینترنت قابل استفاده است؟</summary><p>پس از اولین بارگذاری موفق و ذخیره فایل‌ها توسط مرورگر، در مرورگرهای سازگار امکان استفاده آفلاین وجود دارد.</p></details><details><summary>آیا تبدیل تصاویر متحرک ممکن است؟</summary><p>خروجی فعلی WebP ثابت است و حرکت تصویر حفظ نمی‌شود.</p></details><nav aria-label="Languages"><a href="https://therealnavid.github.io/webp-studio/">فارسی</a> · <a href="https://therealnavid.github.io/webp-studio/en/">English</a> · <a href="https://github.com/therealnavid/webp-studio">GitHub</a></nav></section><footer data-t="privacy"></footer><dialog id="preview"><div class="toolbar"><strong id="previewName"></strong><button id="closePreview">×</button></div><div class="comparison"><figure><img id="before"><figcaption data-t="original"></figcaption></figure><figure><img id="after"><figcaption data-t="result"></figcaption></figure></div></dialog></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d3f38">
+<title>تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر | WebP Studio</title>
+<meta name="description" content="تبدیل رایگان JPG و PNG به WebP، کاهش حجم و تغییر ابعاد گروهی عکس‌ها و حذف پس‌زمینه ساده لوگو؛ بدون آپلود تصویر و با پردازش در مرورگر.">
+<link rel="canonical" href="https://therealnavid.github.io/webp-studio/">
+<link rel="alternate" hreflang="fa" href="https://therealnavid.github.io/webp-studio/">
+<link rel="alternate" hreflang="en" href="https://therealnavid.github.io/webp-studio/en/">
+<link rel="alternate" hreflang="x-default" href="https://therealnavid.github.io/webp-studio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر | WebP Studio">
+<meta property="og:description" content="تبدیل رایگان JPG و PNG به WebP، کاهش حجم و تغییر ابعاد گروهی عکس‌ها و حذف پس‌زمینه ساده لوگو؛ بدون آپلود تصویر و با پردازش در مرورگر.">
+<meta property="og:url" content="https://therealnavid.github.io/webp-studio/">
+<meta property="og:image" content="https://therealnavid.github.io/webp-studio/icon-512.png">
+<meta property="og:locale" content="fa_IR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "WebP Studio", "url": "https://therealnavid.github.io/webp-studio/", "description": "تبدیل رایگان JPG و PNG به WebP، کاهش حجم و تغییر ابعاد گروهی عکس‌ها و حذف پس‌زمینه ساده لوگو؛ بدون آپلود تصویر و با پردازش در مرورگر.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (modern web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}, "inLanguage": "fa"}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/vazirmatn-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{var d=JSON.parse(localStorage.getItem('dark'))}catch(e){}if(d??matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <span class="brand"><img src="icon.svg" alt="" width="32" height="32">WebP Studio</span>
+  <a id="lang" href="en/" data-t="language">English</a>
+  <button id="theme" class="icon" type="button" data-label="theme" aria-label="تغییر حالت روشن و تاریک"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+</header>
+
+<main>
+<div class="work">
+  <section id="empty">
+    <div class="pitch">
+      <h1 data-t="title">تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر</h1>
+      <p data-t="lead">عکس‌ها را هر جای صفحه رها کنید، جای‌گذاری (Paste) کنید یا از دستگاه انتخاب کنید. همه‌چیز روی دستگاه خودتان انجام می‌شود و چیزی آپلود نمی‌شود.</p>
+      <div class="buttons">
+        <button id="choose" class="primary" type="button" data-t="choose">انتخاب عکس</button>
+        <button id="folder" type="button" data-t="folder">انتخاب پوشه</button>
+      </div>
+      <small data-t="formats">JPG، PNG، SVG، BMP، GIF، AVIF، WebP و هر فرمتی که مرورگرتان باز کند</small>
+    </div>
+  </section>
+
+  <section id="viewer" hidden>
+    <div id="stage">
+      <div class="layer" id="layerBefore"><img id="before" alt="" draggable="false"></div>
+      <div class="layer" id="layerAfter"><img id="after" alt="" draggable="false"></div>
+      <div id="seam" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      <input type="range" id="split" min="0" max="100" value="50" data-label="split" aria-label="جابه‌جایی مرز بین عکس اصلی و WebP">
+      <p class="tag tagBefore"><span data-t="before">اصل</span> <b id="sizeBefore"></b></p>
+      <p class="tag tagAfter" id="tagAfter"><span data-t="after">WebP</span> <b id="sizeAfter"></b></p>
+      <div class="zoom" role="group" data-label="zoom" aria-label="بزرگ‌نمایی">
+        <button type="button" data-zoom="fit" data-t="zoomFit">کل عکس</button><button type="button" data-zoom="1" dir="ltr">1×</button><button type="button" data-zoom="2" dir="ltr">2×</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="queue" hidden>
+    <div class="queueHead">
+      <h2><span data-t="images">عکس‌ها</span> <span id="count"></span></h2>
+      <button id="addMore" class="text" type="button" data-t="add">افزودن عکس</button>
+      <button id="clear" class="text" type="button" data-t="clear">حذف همه</button>
+    </div>
+    <ul id="list"></ul>
+  </section>
+
+  <div id="bar" hidden>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <p class="total"><strong id="totalChange"></strong> <span id="totalSizes"></span></p>
+    <p id="status" role="status"></p>
+    <div class="buttons">
+      <button id="convert" class="primary" type="button"></button>
+      <button id="zip" type="button" data-t="zip">دانلود ZIP</button>
+    </div>
+  </div>
+</div>
+
+<aside aria-labelledby="settingsTitle">
+  <div class="settingsHead"><h2 id="settingsTitle" data-t="settings">تنظیمات</h2><button id="reset" class="text" type="button" data-t="reset">بازنشانی</button></div>
+
+  <fieldset id="scopeField" class="field" hidden>
+    <legend data-t="scope">اعمال تنظیمات روی</legend>
+    <div class="segments">
+      <label><input type="radio" name="scope" id="scopeAll" checked><span data-t="scopeAll">همهٔ عکس‌ها</span></label>
+      <label><input type="radio" name="scope" id="scopeOne"><span data-t="scopeOne">فقط این عکس</span></label>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="presets" data-t="presets">شروع از</label>
+    <div class="presetRow"><select id="presets"></select><button id="deletePreset" class="icon" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <button id="savePreset" class="text" type="button" data-t="savePreset">ذخیرهٔ این تنظیمات</button>
+  </div>
+
+  <details open>
+    <summary data-t="compressionSection">کیفیت و حجم</summary>
+    <fieldset class="field">
+      <legend data-t="encoding">فشرده‌سازی</legend>
+      <div class="segments">
+        <label><input type="radio" name="encoding" value="auto"><span data-t="encAuto">خودکار</span></label>
+        <label><input type="radio" name="encoding" value="lossy"><span data-t="encLossy">با افت</span></label>
+        <label><input type="radio" name="encoding" value="lossless"><span data-t="encLossless">بدون افت</span></label>
+      </div>
+      <small id="encodingHelp">عکس‌ها با کیفیت انتخابی فشرده می‌شوند. برای PNG و SVG حالت بدون افت هم امتحان می‌شود و نسخهٔ سبک‌تر می‌ماند.</small>
+    </fieldset>
+    <div id="qualityField"><label class="field"><span data-t="quality">کیفیت</span><output id="qualityOut"></output><input type="range" id="quality" min="1" max="100"></label></div>
+    <label class="field"><span data-t="target">سقف حجم هر عکس</span><span class="unit"><input type="number" inputmode="numeric" id="target" min="0" data-hint="none" placeholder="ندارد"><small data-t="kb">کیلوبایت</small></span></label>
+  </details>
+
+  <details open>
+    <summary data-t="dimensionsSection">ابعاد</summary>
+    <label class="field"><span data-t="maxSide">بلندترین ضلع</span><span class="unit"><input type="number" inputmode="numeric" id="maxSide" min="0" max="16383" data-hint="free" placeholder="آزاد"><small data-t="px">پیکسل</small></span></label>
+    <div class="sides"><button type="button" data-side="800">800</button><button type="button" data-side="1200">1200</button><button type="button" data-side="1600">1600</button><button type="button" data-side="1920">1920</button><button type="button" data-side="" data-t="free">آزاد</button></div>
+    <div class="two"><label class="field"><span data-t="width">عرض</span><span class="unit"><input type="number" inputmode="numeric" id="width" min="0" max="16383" data-hint="auto" placeholder="خودکار"><small data-t="px">پیکسل</small></span></label><label class="field"><span data-t="height">ارتفاع</span><span class="unit"><input type="number" inputmode="numeric" id="height" min="0" max="16383" data-hint="auto" placeholder="خودکار"><small data-t="px">پیکسل</small></span></label></div>
+    <label class="field" id="modeField"><span data-t="mode">اگر تناسب عکس فرق داشت</span><select id="mode"><option value="fit" data-t="fit">کل عکس بماند</option><option value="crop" data-t="crop">برش از مرکز</option><option value="pad" data-t="pad">افزودن فضای خالی</option><option value="stretch" data-t="stretch">کشیده شود</option></select></label>
+    <label class="field"><span data-t="padding">فاصله از لبه‌ها</span><output id="paddingOut"></output><input type="range" id="padding" min="0" max="40"></label>
+    <label class="check"><input type="checkbox" id="noUpscale"><span data-t="noUpscale">عکس‌های کوچک بزرگ نشوند</span></label>
+  </details>
+
+  <details>
+    <summary data-t="backgroundSection">پس‌زمینه</summary>
+    <label class="field"><span data-t="removeBg">حذف رنگ پس‌زمینه</span><select id="removeBg"><option value="none" data-t="off">خاموش</option><option value="auto" data-t="autoColor">تشخیص از گوشه‌ها</option><option value="white" data-t="white">سفید</option><option value="black" data-t="black">مشکی</option><option value="custom" data-t="custom">رنگ دلخواه</option></select></label>
+    <div id="removeOptions" hidden>
+      <label class="field swatch" id="removeColorField"><span data-t="removeColor">رنگی که حذف شود</span><input type="color" id="removeColor"></label>
+      <label class="field"><span data-t="tolerance">حساسیت رنگ</span><output id="toleranceOut"></output><input type="range" id="tolerance" min="0" max="100"></label>
+      <label class="field"><span data-t="feather">نرمی لبه‌ها</span><output id="featherOut"></output><input type="range" id="feather" min="0" max="100"></label>
+      <label class="check"><input type="checkbox" id="edgeOnly"><span data-t="edgeOnly">فقط نواحی چسبیده به لبهٔ عکس</span></label>
+      <small data-t="removeHelp">بر اساس رنگ کار می‌کند و برای زمینهٔ ساده است؛ سوژه را تشخیص نمی‌دهد.</small>
+    </div>
+    <label class="field"><span data-t="background">رنگ پشت عکس</span><select id="background"><option value="transparent" data-t="transparent">شفاف</option><option value="white" data-t="white">سفید</option><option value="custom" data-t="custom">رنگ دلخواه</option></select></label>
+    <label class="field swatch" id="colorField" hidden><span data-t="outputColor">رنگ پشت عکس</span><input type="color" id="color"></label>
+  </details>
+
+  <details>
+    <summary data-t="namingSection">نام فایل‌ها</summary>
+    <div class="two">
+      <label class="field"><span data-t="prefix">اول نام</span><input type="text" id="prefix" dir="auto"></label>
+      <label class="field"><span data-t="suffix">آخر نام</span><input type="text" id="suffix" dir="auto"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="slug"><span data-t="slug">نام مناسب وب (حروف کوچک و خط تیره)</span></label>
+    <label class="check"><input type="checkbox" id="numbering"><span data-t="numbering">جایگزینی نام با 001، 002، 003</span></label>
+    <p class="example"><span data-t="example">نمونه</span> <bdi id="nameExample"></bdi></p>
+  </details>
+  <p class="privacy" data-t="privacy">عکس‌ها از دستگاه شما خارج نمی‌شوند. بدون آپلود و ردیابی.</p>
+</aside>
+</main>
+
+<section class="seo-content" lang="fa" dir="rtl">
+<h2>درباره وب‌پی استودیو</h2>
+<p>وب‌پی استودیو ابزاری رایگان و متن‌باز برای تبدیل گروهی عکس‌ها به WebP، کاهش حجم تصاویر و تغییر ابعاد آن‌هاست. پردازش روی دستگاه شما انجام می‌شود و نیازی به ارسال عکس به سرور نیست.</p>
+<div class="topics">
+<article>
+<h3>تبدیل JPG و PNG به WebP</h3>
+<p>تصاویر را انتخاب کنید، کیفیت و حداکثر ضلع را تنظیم کنید و تبدیل را بزنید. خروجی‌ها را تکی یا در یک فایل ZIP دانلود کنید. پشتیبانی از سایر فرمت‌ها به مرورگر بستگی دارد.</p>
+</article>
+<article>
+<h3>بهینه‌سازی تصاویر وردپرس و فروشگاه اینترنتی</h3>
+<p>برای عکس محصول، آیکون دسته‌بندی یا بنر، ابعاد متناسب با محل نمایش را انتخاب کنید. حجم هدف را بر حسب کیلوبایت مشخص کنید؛ رسیدن به آن همیشه ممکن نیست.</p>
+</article>
+<article>
+<h3>حذف پس‌زمینه لوگو</h3>
+<p>رنگ سفید، مشکی یا دلخواه را برای حذف انتخاب کنید و پس‌زمینه خروجی را شفاف قرار دهید. حساسیت و نرمی لبه‌ها را تنظیم کنید. این روش مبتنی بر رنگ است، نه هوش مصنوعی، و برای پس‌زمینه‌های ساده مناسب است.</p>
+</article>
+</div>
+<div class="faq">
+<h3>سوالات متداول</h3>
+<details>
+<summary>آیا تصاویر آپلود می‌شوند؟</summary>
+<p>خیر، تبدیل تصاویر در مرورگر انجام می‌شود و فونت و انکودر هم از همین سایت بارگذاری می‌شوند.</p>
+</details>
+<details>
+<summary>آیا بدون اینترنت قابل استفاده است؟</summary>
+<p>پس از اولین بارگذاری موفق و ذخیره فایل‌ها توسط مرورگر، در مرورگرهای سازگار امکان استفاده آفلاین وجود دارد.</p>
+</details>
+<details>
+<summary>آیا تبدیل تصاویر متحرک ممکن است؟</summary>
+<p>خروجی فعلی WebP ثابت است و حرکت تصویر حفظ نمی‌شود.</p>
+</details>
+</div>
+<nav aria-label="Languages">
+<a href="https://therealnavid.github.io/webp-studio/">فارسی</a> · <a href="https://therealnavid.github.io/webp-studio/en/">English</a> · <a href="https://github.com/therealnavid/webp-studio">GitHub</a>
+</nav>
+</section>
+
+<input id="files" type="file" accept="image/*,.svg,.bmp,.avif,.ico,.heic" multiple hidden>
+<input id="folderFiles" type="file" webkitdirectory multiple hidden>
+<div id="dropHint" aria-hidden="true"><span data-t="dropNow">رها کنید تا اضافه شود</span></div>
+<dialog id="presetDialog">
+  <form method="dialog">
+    <label class="field"><span data-t="presetName">نام پروفایل</span><input type="text" id="presetName" maxlength="60" required></label>
+    <div class="buttons"><button class="primary" value="save" data-t="save">ذخیره</button><button id="presetCancel" type="button" data-t="back">انصراف</button></div>
+  </form>
+</dialog>
+</body>
+</html>

@@ -8,12 +8,13 @@ Convert JPG and PNG to WebP online, compress images in bulk, resize product phot
 
 ## Features
 
-- Batch conversion to static WebP, drag and drop, individual downloads and ZIP export.
-- Adjustable quality, target file size, custom dimensions and longest-side presets from 64 to 4096 px.
-- Fit, center crop, padding and stretch; optional upscaling prevention.
-- Transparent or colored output backgrounds; logo background removal (white, black or custom color), tolerance, soft edges and optional edge-connected removal.
-- Filename prefix, suffix and numbering; per-image settings, comparison and compression statistics.
-- Saved preferences and presets, Persian/English, Vazirmatn Persian typography, light/dark mode and offline PWA support.
+- Parallel batch conversion. Add images by dropping them anywhere, pasting, or choosing files or a folder; download one by one or as a ZIP.
+- Live before/after preview with a divider and zoom. The selected image is converted again whenever a setting changes.
+- Lossy, lossless and automatic compression (automatic tries both for PNG and SVG graphics and keeps the smaller file).
+- Quality, size limit, longest side, custom width and height; fit, center crop, padding and stretch; optional upscaling prevention.
+- Plain background removal with the color detected from the corners or picked by hand, tolerance and soft edges.
+- Settings for all images or just one, built-in and saved presets, batch naming and web-friendly file names.
+- Persian and English, light and dark mode, offline PWA support.
 
 ## Usage
 
@@ -27,7 +28,7 @@ Choose a removal color under Logo background removal, set the output background 
 
 ## Privacy and offline use
 
-Image processing is local; no image uploads, account, backend or analytics. Persian typography requests Vazirmatn from Google Fonts when available and otherwise uses fallback fonts. After a successful online visit, the service worker caches app assets for offline use. Install through your browser if supported.
+Image processing is local; no image uploads, account, backend or analytics. The Vazirmatn font and the WebP encoder ship with the project, so nothing is requested from other sites. After a successful online visit, the service worker caches app assets for offline use. Install through your browser if supported.
 
 ## Running locally (optional)
 
@@ -35,16 +36,16 @@ To run the tool locally, download the source files, open a terminal in the proje
 
 ## Limitations
 
-- Uses native Canvas WebP encoding, not advanced lossless encoding; animated images become static and decoding depends on browser support.
+- Uses the browser's own WebP encoder. Browsers without one, and lossless mode, use libwebp (WebAssembly). Animated images become static and decoding depends on browser support.
+- Automatic compression only tries lossless up to 4 megapixels, because it is slow on large pictures.
 - Color-based removal is intended for solid logo backgrounds, not AI segmentation. Similar foreground colors and gradients may be affected; soft edges are approximate.
 - Target file size is best effort via quality adjustment, with a warning when unattainable.
 - Output is limited to 40 million pixels and 16383 px per side. Large batches or removal jobs may exhaust memory; ZIP32 has a 4 GB limit.
 - Center crop only; inner padding is relative to the canvas. No-upscale may reduce requested dimensions. Metadata is not preserved.
-- Large batches are processed sequentially and may take some time.
 
-## Latest release
+## Project structure
 
-Version 1.1.1 introduces dedicated English and Persian pages, improved documentation and expanded help. Existing conversion features are unchanged. See [all releases](https://github.com/therealnavid/webp-studio/releases) for details.
+No build step. `app.js` is the interface, `engine.js` the queue and workers, `converter.js` the image processing and `i18n.js` the texts. Raise the version in `sw.js` whenever you change a file.
 
 ## Feedback and contributions
 
@@ -52,4 +53,4 @@ Report bugs or suggest improvements through [GitHub Issues](https://github.com/t
 
 ## License
 
-Free and open-source under the [MIT License](LICENSE).
+Free and open-source under the [MIT License](LICENSE). The encoder in `vendor` (jSquash and libwebp) and the font in `fonts` (Vazirmatn, OFL) keep their own licenses.

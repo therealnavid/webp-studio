@@ -1,31 +1,503 @@
-import {convertImage} from './converter.js';import {makeZip} from './zip.js';
-const $=id=>document.getElementById(id), fields=['quality','target','mode','width','height','maxSide','padding','background','color','removeBg','removeColor','tolerance','feather','edgeOnly','noUpscale','prefix','suffix','numbering'];
-const en={removeBgTitle:'Logo background removal',removeBg:'Remove background color',none:'Disabled',black:'Black',removeColor:'Custom removal color',tolerance:'Color tolerance (0–100)',feather:'Soft edge range (0–100)',edgeOnly:'Only areas connected to image edges',removeHelp:'Choose Transparent as output background to keep removed areas transparent. Custom color uses the color picker. For solid backgrounds, not AI segmentation.',maxSide:'Maximum image side',noLimit:'No limit',maxSideHelp:'Limits the longest output side without changing its ratio or enlarging it.',tag:'Private, local image optimizer',settings:'Conversion settings',quality:'Quality',target:'Maximum size (KB, 0 = unlimited)',mode:'Resize mode',fit:'Fit / keep ratio',crop:'Center crop',pad:'Fit with padding',stretch:'Stretch',width:'Width (px, 0 = auto)',height:'Height (px, 0 = auto)',padding:'Inner margin (%)',background:'Background',transparent:'Transparent',white:'White',custom:'Custom color',noUpscale:'Do not enlarge images',prefix:'Filename prefix',suffix:'Filename suffix',numbering:'Number filenames',savePreset:'Save preset',reset:'Reset settings',drop:'Drop images here',formats:'JPG, PNG, SVG, BMP, AVIF, WebP and browser-supported images',choose:'Choose images',images:'images',clear:'Clear',convert:'Convert all',zip:'Download ZIP',original:'Original',result:'Output',saved:'Reduction',privacy:'Images never leave your device • No uploads or tracking',download:'Download',preview:'Compare',remove:'Remove',single:'Convert',pending:'Pending',done:'Converted',failed:'Failed',missed:'Target size not reached',larger:'Larger than original',working:'Processing',preset:'Select preset',presetName:'Preset name',finished:'Finished',error:'Error',product:'Product 1000 × 1000',icon:'Icon 128 × 128',category:'Category 400 × 400',local:'Custom settings',override:'Custom settings',cancel:'Cancel'};
-const fa={removeBgTitle:'حذف پس‌زمینه لوگو',removeBg:'حذف رنگ پس‌زمینه',none:'غیرفعال',black:'مشکی',removeColor:'رنگ دلخواه برای حذف',tolerance:'حساسیت رنگ (۰ تا ۱۰۰)',feather:'نرم‌کردن لبه‌ها (۰ تا ۱۰۰)',edgeOnly:'فقط نواحی متصل به لبه تصویر',removeHelp:'برای شفاف ماندن نواحی حذف‌شده، پس‌زمینه خروجی را روی شفاف بگذارید. رنگ دلخواه با انتخابگر رنگ مشخص می‌شود. مناسب زمینه ساده؛ بدون هوش مصنوعی.',maxSide:'حداکثر ضلع تصویر',noLimit:'بدون محدودیت',maxSideHelp:'بزرگ‌ترین ضلع خروجی را بدون تغییر نسبت یا بزرگ‌نمایی محدود می‌کند.',tag:'بهینه‌ساز محلی و خصوصی تصاویر',settings:'تنظیمات تبدیل',quality:'کیفیت خروجی',target:'حداکثر حجم (KB، صفر = آزاد)',mode:'روش تغییر ابعاد',fit:'حفظ نسبت تصویر',crop:'برش از مرکز',pad:'حفظ نسبت با فضای خالی',stretch:'کشیدگی',width:'عرض (پیکسل، صفر = خودکار)',height:'ارتفاع (پیکسل، صفر = خودکار)',padding:'فاصله از لبه‌ها (درصد)',background:'پس‌زمینه',transparent:'شفاف',white:'سفید',custom:'رنگ دلخواه',noUpscale:'عدم بزرگ‌نمایی تصاویر',prefix:'پیشوند نام فایل',suffix:'پسوند نام فایل',numbering:'شماره‌گذاری فایل‌ها',savePreset:'ذخیره پروفایل',reset:'بازنشانی تنظیمات',drop:'تصاویر را اینجا رها کنید',formats:'JPG، PNG، SVG، BMP، AVIF، WebP و فرمت‌های قابل خواندن مرورگر',choose:'انتخاب تصاویر',images:'تصویر',clear:'پاک کردن',convert:'تبدیل همه',zip:'دانلود ZIP',original:'حجم اولیه',result:'خروجی',saved:'کاهش حجم',privacy:'تصاویر از دستگاه شما خارج نمی‌شوند • بدون آپلود یا ردیابی',download:'دانلود',preview:'مقایسه',remove:'حذف',single:'تبدیل',pending:'در انتظار',done:'تبدیل شد',failed:'خطا',missed:'حجم هدف محقق نشد',larger:'سنگین‌تر از اصل',working:'در حال پردازش',preset:'انتخاب پروفایل',presetName:'نام پروفایل',finished:'پایان پردازش',error:'خطا',product:'محصول ۱۰۰۰ × ۱۰۰۰',icon:'آیکون ۱۲۸ × ۱۲۸',category:'دسته‌بندی ۴۰۰ × ۴۰۰',local:'تنظیمات اختصاصی',override:'تنظیمات اختصاصی',cancel:'انصراف'};
-// Labels for the grouped settings panel; existing conversion values stay unchanged.
-Object.assign(en,{presetSection:'Saved presets',compressionSection:'Compression',dimensionsSection:'Image dimensions',backgroundSection:'Output background',namingSection:'File naming',outputColor:'Custom output color'});
-Object.assign(fa,{presetSection:'پروفایل‌های آماده و ذخیره‌شده',compressionSection:'کیفیت و حجم',dimensionsSection:'ابعاد تصویر',backgroundSection:'پس‌زمینه خروجی',namingSection:'نام‌گذاری فایل‌ها',outputColor:'رنگ دلخواه خروجی'});
-function syncSettingsUI(){
-  const removalEnabled=$('removeBg').value!=='none';
-  for(const key of ['removeColor','tolerance','feather','edgeOnly']){
-    $(key).closest('label').hidden=!removalEnabled||(key==='removeColor'&&$('removeBg').value!=='custom');
-  }
-  document.querySelector('.settings-panel .removal small').hidden=!removalEnabled;
-  $('color').closest('label').hidden=$('background').value!=='custom';
+import { convert, thumbnail, poolSize } from './engine.js';
+import { makeZip } from './zip.js';
+import { en, fa } from './i18n.js';
+
+const $ = id => document.getElementById(id);
+
+// ---- Storage, language, formatting ----
+
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
+
+let lang = document.documentElement.lang === 'en' ? 'en' : 'fa';
+const t = (key, vars = {}) => ((lang === 'fa' ? fa : en)[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+const num = (n, digits = 0) => new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { maximumFractionDigits: digits }).format(n);
+const percent = r => lang === 'fa' ? num(r * 100) + '٪' : num(r * 100) + '%';
+function size(bytes) {
+  if (bytes < 1024) return `${num(bytes)} ${t('unitB')}`;
+  const mb = bytes >= 1048576, v = bytes / (mb ? 1048576 : 1024);
+  return `${num(v, mb ? 2 : v < 100 ? 1 : 0)} ${t(mb ? 'unitMB' : 'unitKB')}`;
 }
-function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}function save(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
-let lang=document.documentElement.lang==='en'?'en':'fa',items=[],busy=false,presets=load('presets',{});const t=k=>(lang==='fa'?fa:en)[k]||k;const defaults={quality:85,target:0,mode:'fit',width:0,height:0,maxSide:0,padding:0,background:'transparent',color:'#ffffff',removeBg:'none',removeColor:'#ffffff',tolerance:20,feather:15,edgeOnly:true,noUpscale:true,prefix:'',suffix:'',numbering:false};
-function settings(){return Object.fromEntries(fields.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]));}function apply(s){for(const k of fields){if($(k).type==='checkbox')$(k).checked=Boolean(s[k]??defaults[k]);else $(k).value=s[k]??defaults[k];}$('qout').textContent=$('quality').value+'%';save('settings',settings());syncSettingsUI();}
-function localize(){document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const heading=document.querySelector('.brand h1');if(heading)heading.textContent=lang==='fa'?'تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر':'Free online WebP converter and image optimizer';$('lang').textContent=lang==='fa'?'EN':'فا';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));renderPresets();render();}
-const builtins={product:{width:1000,height:1000,mode:'pad',target:100},icon:{width:128,height:128,mode:'pad',target:10,padding:8},category:{width:400,height:400,mode:'pad',target:30}};
-function renderPresets(){const p=$('presets');p.replaceChildren(new Option(t('preset'),''));for(const k of Object.keys(builtins))p.add(new Option(t(k),'builtin:'+k));for(const k of Object.keys(presets))p.add(new Option(k,'custom:'+k));}
-$('presets').onchange=()=>{const [type,...rest]=$('presets').value.split(':'),k=rest.join(':');if(type)apply({...defaults,...(type==='builtin'?builtins[k]:presets[k])});};$('savePreset').onclick=()=>{const name=prompt(t('presetName'));if(name?.trim()){presets[name.trim()]=settings();save('presets',presets);renderPresets();}};$('reset').onclick=()=>apply(defaults);fields.forEach(k=>$(k).addEventListener('input',()=>{$('qout').textContent=$('quality').value+'%';save('settings',settings());syncSettingsUI();}));
-const fmt=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';function button(key,fn,disabled=false){const b=document.createElement('button');b.textContent=t(key);b.onclick=fn;b.disabled=disabled;return b;}function div(cls,text){const d=document.createElement('div');d.className=cls;d.textContent=text;return d;}
-function nameFor(it,s,i){let base=it.file.name.replace(/\.[^.]+$/,'');if(s.numbering)base=String(i+1).padStart(3,'0');return (s.prefix+base+s.suffix).replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_')+'.webp';}
-function render(){const list=$('list');list.replaceChildren();let input=0,output=0,processed=0,convertedInput=0;for(const it of items){input+=it.file.size;if(it.result){output+=it.result.blob.size;convertedInput+=it.file.size;processed++;}const row=div('file',''),img=document.createElement('img');img.src=it.outUrl||it.url;img.alt='';img.loading='lazy';const info=div('','');info.append(div('filename',it.name||it.file.name));let meta=fmt(it.file.size)+' · '+(it.result?`${it.result.iw} × ${it.result.ih} → ${it.result.w} × ${it.result.h} · ${fmt(it.result.blob.size)} · ${Math.round(it.result.q*100)}%`:t(it.error?'failed':'pending'));info.append(div('meta',meta));if(it.error)info.append(div('warning',it.error));if(it.result?.missed)info.append(div('warning',t('missed')));if(it.result&&it.result.blob.size>it.file.size)info.append(div('warning',t('larger')));if(it.override)info.append(div('meta',t('local')));const actions=div('actions','');actions.append(button('override',()=>edit(it),busy),button('single',()=>run([it]),busy));if(it.result)actions.append(button('preview',()=>preview(it),busy),button('download',()=>download(it.result.blob,it.name),busy));actions.append(button('remove',()=>{release(it);items=items.filter(x=>x!==it);render();},busy));row.append(img,info,actions);list.append(row);}$('count').textContent=items.length;$('totalIn').textContent=fmt(input);$('totalOut').textContent=processed?fmt(output):'—';$('saved').textContent=processed&&convertedInput?Math.round((1-output/convertedInput)*100)+'%':'—';$('convert').disabled=busy||!items.length;$('zip').disabled=busy||!processed;$('clear').disabled=busy||!items.length;$('choose').disabled=busy;}
-function edit(it){const d=document.createElement('dialog'),form=document.createElement('form');form.method='dialog';const title=document.createElement('h2');title.textContent=t('local');form.append(title);const controls={};for(const k of fields){const original=$(k),clone=original.cloneNode(true);clone.removeAttribute('id');clone.value=({...defaults,...(it.override||settings())})[k];if(clone.type==='checkbox')clone.checked=Boolean(({...defaults,...(it.override||settings())})[k]);const label=document.createElement('label');label.textContent=t(k);label.append(clone);form.append(label);controls[k]=clone;}const buttons=div('actions','');const ok=document.createElement('button');ok.textContent='OK';ok.value='ok';const cancel=document.createElement('button');cancel.textContent=t('cancel');cancel.value='cancel';const reset=document.createElement('button');reset.textContent=t('reset');reset.value='reset';buttons.append(ok,cancel,reset);form.append(buttons);d.append(form);document.body.append(d);d.addEventListener('close',()=>{if(d.returnValue==='ok')it.override=Object.fromEntries(fields.map(k=>[k,controls[k].type==='checkbox'?controls[k].checked:controls[k].value]));if(d.returnValue==='reset')it.override=null;d.remove();render();});d.showModal();}
-function release(it){URL.revokeObjectURL(it.url);if(it.outUrl)URL.revokeObjectURL(it.outUrl);}function add(files){if(busy)return;for(const file of files){if(file.type.startsWith('image/')||/\.(png|jpe?g|webp|svg|bmp|avif|gif|ico|heic|tiff?)$/i.test(file.name))items.push({file,url:URL.createObjectURL(file)});}render();}
-$('choose').onclick=e=>{e.stopPropagation();$('files').click();};$('drop').onclick=e=>{if(e.target!==$('files')&&!busy)$('files').click();};$('drop').onkeydown=e=>{if(e.target===$('drop')&&['Enter',' '].includes(e.key)){e.preventDefault();if(!busy)$('files').click();}};$('files').onchange=e=>{add(e.target.files);e.target.value='';};for(const event of ['dragover','dragenter'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.add('drag');});$('drop').ondragleave=()=> $('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');add(e.dataTransfer.files);};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
-$('clear').onclick=()=>{items.forEach(release);items=[];$('status').textContent='';render();};async function run(batch){if(busy)return;busy=true;const global=settings();$('progress').hidden=false;$('progress').max=batch.length;$('progress').value=0;render();let failures=0;try{for(let i=0;i<batch.length;i++){const it=batch[i],s=it.override||global;$('status').textContent=`${t('working')} ${i+1}/${batch.length}`;if(it.outUrl)URL.revokeObjectURL(it.outUrl);it.result=null;it.outUrl=null;it.error=null;try{it.result=await convertImage(it.file,s);it.outUrl=URL.createObjectURL(it.result.blob);it.name=nameFor(it,s,items.indexOf(it));}catch(e){it.error=e.message;failures++;}$('progress').value=i+1;render();await new Promise(r=>setTimeout(r,0));}}finally{busy=false;$('progress').hidden=true;$('status').textContent=`${t('finished')} · ${batch.length-failures}/${batch.length}`;render();}}
-function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}function preview(it){$('previewName').textContent=it.name;$('before').src=it.url;$('after').src=it.outUrl;$('preview').showModal();}$('closePreview').onclick=()=>$('preview').close();$('convert').onclick=()=>run(items.slice());$('zip').onclick=async()=>{if(busy)return;busy=true;render();try{const used=new Set(),files=items.filter(x=>x.result).map(it=>{let name=it.name,i=2;while(used.has(name.toLowerCase()))name=it.name.replace(/\.webp$/i,`-${i++}.webp`);used.add(name.toLowerCase());return {name,blob:it.result.blob};});download(await makeZip(files),'webp-studio.zip');}catch(e){$('status').textContent=t('error')+': '+e.message;}finally{busy=false;render();}};
-$('lang').onclick=()=>{lang=lang==='fa'?'en':'fa';save('lang',lang);localize();};document.body.classList.toggle('dark',load('dark',matchMedia('(prefers-color-scheme: dark)').matches));$('theme').onclick=()=>{document.body.classList.toggle('dark');save('dark',document.body.classList.contains('dark'));};apply({...defaults,...load('settings',{})});localize();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register(new URL('./sw.js',import.meta.url)).catch(console.warn);
+// "Smaller" is rounded down and never claims 100%.
+function change(before, after) {
+  const r = after / before;
+  if (r < .995) return t('smaller', { p: percent(Math.min(.99, 1 - r)) });
+  return r > 1.005 ? t('bigger', { p: percent(r - 1) }) : t('same');
+}
+
+function el(tag, cls, ...children) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...children);
+  return e;
+}
+
+// ---- Settings ----
+
+const defaults = {
+  encoding: 'auto', quality: 85, target: '', mode: 'fit', width: '', height: '', maxSide: '', padding: 0, noUpscale: true,
+  background: 'transparent', color: '#ffffff', removeBg: 'none', removeColor: '#ffffff', tolerance: 20, feather: 15, edgeOnly: true,
+  prefix: '', suffix: '', numbering: false, slug: false,
+};
+const fields = Object.keys(defaults);
+const naming = ['prefix', 'suffix', 'numbering', 'slug']; // always shared, never need a new conversion
+const builtins = {
+  product: { width: 1000, height: 1000, mode: 'pad', target: 100 },
+  category: { width: 400, height: 400, mode: 'pad', target: 30 },
+  icon: { width: 128, height: 128, mode: 'pad', target: 10, padding: 8 },
+  banner: { maxSide: 1920, target: 200 },
+};
+
+// Older versions stored 0 for "unlimited"; an empty box says it better.
+function normalize(s) {
+  const out = { ...defaults, ...s };
+  for (const k of ['target', 'width', 'height', 'maxSide']) if (!(Number(out[k]) > 0)) out[k] = '';
+  return out;
+}
+let shared = normalize(load('settings', {}));
+let presets = load('presets', {});
+let presetValue = '';
+
+const control = k => $(k) || document.querySelector(`input[name="${k}"]`);
+function readField(k) {
+  const e = control(k);
+  if (e.type === 'radio') return document.querySelector(`input[name="${k}"]:checked`)?.value ?? defaults[k];
+  return e.type === 'checkbox' ? e.checked : e.value;
+}
+function writeField(k, v) {
+  const e = control(k);
+  if (e.type === 'radio') document.querySelectorAll(`input[name="${k}"]`).forEach(r => { r.checked = r.value === v; });
+  else if (e.type === 'checkbox') e.checked = Boolean(v);
+  else e.value = v;
+}
+
+const effective = it => ({ ...(it?.override ?? shared), ...Object.fromEntries(naming.map(k => [k, shared[k]])) });
+const keyOf = it => { const s = effective(it); return JSON.stringify(fields.filter(k => !naming.includes(k)).map(k => String(s[k]))); };
+
+function showSettings() {
+  const s = effective(selected);
+  for (const k of fields) writeField(k, s[k]);
+  $('scopeAll').checked = !selected?.override;
+  $('scopeOne').checked = Boolean(selected?.override);
+  syncSettings();
+}
+function syncSettings() {
+  const s = effective(selected), show = (id, on) => { $(id).hidden = !on; };
+  $('qualityOut').textContent = num(s.quality);
+  $('toleranceOut').textContent = num(s.tolerance);
+  $('featherOut').textContent = num(s.feather);
+  $('paddingOut').textContent = percent(s.padding / 100);
+  $('encodingHelp').textContent = t({ auto: 'encAutoHelp', lossy: 'encLossyHelp', lossless: 'encLosslessHelp' }[s.encoding]);
+  show('qualityField', s.encoding !== 'lossless');
+  show('modeField', Number(s.width) > 0 && Number(s.height) > 0);
+  show('colorField', s.background === 'custom');
+  show('removeOptions', s.removeBg !== 'none');
+  show('removeColorField', s.removeBg === 'custom');
+  show('scopeField', items.length > 1);
+  $('deletePreset').hidden = !presetValue.startsWith('custom:');
+  document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(String(s.maxSide) === b.dataset.side)));
+  const sample = selected ?? items[0];
+  $('nameExample').textContent = nameFor(sample?.file.name ?? 'My Photo.jpg', shared, sample ? items.indexOf(sample) : 0);
+}
+function settingsChanged(changes) {
+  const own = {}, common = {};
+  for (const [k, v] of Object.entries(changes)) (selected?.override && !naming.includes(k) ? own : common)[k] = v;
+  if (selected?.override) selected.override = { ...selected.override, ...own };
+  shared = { ...shared, ...common };
+  save('settings', shared);
+  if (!batch) say('');
+  syncSettings();
+  refresh();
+  livePreview();
+}
+
+for (const k of fields) {
+  const nodes = control(k).type === 'radio' ? document.querySelectorAll(`input[name="${k}"]`) : [control(k)];
+  nodes.forEach(n => n.addEventListener('input', () => settingsChanged({ [k]: readField(k) })));
+}
+document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => {
+  $('maxSide').value = b.dataset.side;
+  settingsChanged({ maxSide: b.dataset.side });
+}));
+$('scopeAll').addEventListener('change', () => { if (selected) selected.override = null; showSettings(); refresh(); livePreview(); });
+$('scopeOne').addEventListener('change', () => { if (selected) selected.override = { ...shared }; showSettings(); refresh(); });
+
+function renderPresets() {
+  const p = $('presets');
+  p.replaceChildren(new Option('—', ''));
+  for (const k of Object.keys(builtins)) p.add(new Option(t(k), 'builtin:' + k));
+  for (const k of Object.keys(presets)) p.add(new Option(k, 'custom:' + k));
+  p.value = presetValue;
+  if (p.selectedIndex < 0) p.value = presetValue = '';
+  const name = presetValue.startsWith('custom:') ? presetValue.slice(7) : '';
+  $('deletePreset').hidden = !name;
+  $('deletePreset').setAttribute('aria-label', t('deletePreset', { name }));
+}
+$('presets').addEventListener('change', () => {
+  presetValue = $('presets').value;
+  const i = presetValue.indexOf(':'), type = presetValue.slice(0, i), name = presetValue.slice(i + 1);
+  if (i > 0) settingsChanged(normalize(type === 'builtin' ? builtins[name] : presets[name]));
+  renderPresets();
+  showSettings();
+});
+$('savePreset').addEventListener('click', () => { $('presetName').value = ''; $('presetDialog').showModal(); });
+$('presetDialog').addEventListener('close', () => {
+  const name = $('presetName').value.trim();
+  if ($('presetDialog').returnValue !== 'save' || !name) return;
+  presets = { ...presets, [name]: effective(selected) };
+  save('presets', presets);
+  presetValue = 'custom:' + name;
+  renderPresets();
+});
+$('presetCancel').addEventListener('click', () => $('presetDialog').close('cancel'));
+$('deletePreset').addEventListener('click', () => {
+  const { [presetValue.slice(7)]: _, ...rest } = presets;
+  presets = rest; presetValue = '';
+  save('presets', presets);
+  renderPresets();
+});
+$('reset').addEventListener('click', () => { presetValue = ''; settingsChanged(defaults); renderPresets(); showSettings(); });
+
+// ---- Images ----
+
+let items = [], selected = null, batch = null, live = 0, zipping = false;
+
+function nameFor(original, s, index) {
+  let base = s.numbering ? String(index + 1).padStart(3, '0') : original.replace(/\.[^.]+$/, '');
+  let name = `${s.prefix}${base}${s.suffix}`.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
+  if (s.slug) name = name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}‌]+/gu, '-').replace(/^-+|-+$/g, '');
+  return (name || 'image') + '.webp';
+}
+const outName = it => nameFor(it.file.name, shared, items.indexOf(it));
+const isFresh = it => it.result && it.key === keyOf(it);
+const needsWork = it => !isFresh(it) && !(it.error && it.key === keyOf(it));
+
+const IMAGE = /\.(png|jpe?g|jfif|webp|svg|bmp|avif|gif|ico|heic|heif|tiff?)$/i;
+function add(files) {
+  let skipped = 0, first = null;
+  for (const file of files) {
+    if (!file.type.startsWith('image/') && !IMAGE.test(file.name)) { skipped++; continue; }
+    const it = { file, url: URL.createObjectURL(file), thumb: null, override: null, result: null, outUrl: null, error: null, key: null, running: false };
+    it.row = makeRow(it);
+    items.push(it);
+    first ??= it;
+    thumbnail(file).then(blob => {
+      if (!items.includes(it)) return;
+      it.thumb = blob ? URL.createObjectURL(blob) : it.url;
+      it.row.img.src = it.thumb;
+    });
+  }
+  say(skipped ? t('skipped', { n: num(skipped) }) : '');
+  if (!first) return;
+  $('list').append(...items.filter(it => !it.row.li.isConnected).map(it => it.row.li));
+  if (!selected) select(first); else { syncSettings(); refresh(); }
+}
+function release(it) {
+  for (const url of [it.url, it.outUrl, it.thumb]) if (url) URL.revokeObjectURL(url);
+  it.row.li.remove();
+}
+function removeItem(it) {
+  const i = items.indexOf(it);
+  items = items.filter(x => x !== it);
+  release(it);
+  if (selected === it) { selected = null; select(items[Math.min(i, items.length - 1)] ?? null); }
+  else { syncSettings(); refresh(); }
+}
+function select(it) {
+  selected = it;
+  zoom = 'fit'; pan = [0, 0]; split = 50;
+  showSettings();
+  refresh();
+  livePreview(0);
+}
+
+function makeRow(it) {
+  const img = el('img'); img.alt = '';
+  img.addEventListener('error', () => img.classList.add('broken'));
+  const name = el('bdi', 'name'), pick = el('button', 'pick', name);
+  pick.type = 'button';
+  const detail = el('span', 'detail'), bar = el('span', 'bar', el('i')), note = el('span', 'note');
+  const result = el('strong', 'result');
+  const retry = el('button', 'text'), dl = el('button', 'text'), rm = el('button', 'icon');
+  for (const b of [retry, dl, rm]) b.type = 'button';
+  rm.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+  const li = el('li', 'row', img, el('div', 'info', pick, detail, bar, note), result, el('div', 'rowActions', retry, dl, rm));
+  pick.addEventListener('click', () => select(it));
+  img.addEventListener('click', () => select(it));
+  dl.addEventListener('click', () => download(it.result.blob, outName(it)));
+  retry.addEventListener('click', () => { it.error = null; it.key = null; work(it); });
+  rm.addEventListener('click', () => removeItem(it));
+  return { li, img, name, pick, detail, bar, note, result, retry, dl, rm };
+}
+function errorText(it) {
+  if (it.error === 'decode' && /\.hei[cf]$/i.test(it.file.name)) return t('err_heic');
+  return t('err_' + it.error) === 'err_' + it.error ? t('err_memory') : t('err_' + it.error);
+}
+function renderRow(it, largest) {
+  const { li, name, pick, detail, bar, note, result, retry, dl, rm } = it.row, r = it.result;
+  li.classList.toggle('selected', it === selected);
+  li.classList.toggle('running', it.running);
+  li.classList.toggle('stale', Boolean(r) && !isFresh(it));
+  name.textContent = it.file.name;
+  pick.setAttribute('aria-label', t('select', { name: it.file.name }));
+  pick.setAttribute('aria-current', String(it === selected));
+
+  const parts = [];
+  if (r) {
+    parts.push(t('summary', { out: size(r.blob.size), in: size(it.file.size) }), `${num(r.w)} × ${num(r.h)}`.replace(/[٬,]/g, ''), r.lossless ? t('lossless') : t('qualityShort', { q: num(Math.round(r.q * 100)) }));
+  } else parts.push(size(it.file.size));
+  if (it.override) parts.push(t('own'));
+  detail.replaceChildren(...parts.map(p => el('span', '', p)));
+
+  // Track length = original size against the heaviest file; fill = what is left of it.
+  bar.style.setProperty('--in', Math.max(.02, it.file.size / largest));
+  bar.style.setProperty('--out', r ? Math.max(.01, Math.min(1, r.blob.size / it.file.size)) : 1);
+  bar.classList.toggle('over', Boolean(r) && r.blob.size > it.file.size);
+  bar.classList.toggle('done', Boolean(r));
+
+  const failed = it.error && !it.running;
+  result.textContent = it.running || failed ? '' : r ? change(it.file.size, r.blob.size) : '';
+  result.classList.toggle('warn', Boolean(r) && r.blob.size > it.file.size * 1.005);
+  const message = it.running ? t('working') : failed ? errorText(it) : !r ? t('pending') : !isFresh(it) ? t('stale') : r.missed ? t('missed') : '';
+  note.textContent = message;
+  note.hidden = !message;
+  note.classList.toggle('warn', Boolean(failed || (r && !it.running && (r.missed || !isFresh(it)))));
+
+  retry.textContent = t('retry'); retry.hidden = !failed;
+  dl.textContent = t('download'); dl.hidden = !r || it.running;
+  rm.setAttribute('aria-label', `${t('remove')} ${it.file.name}`); rm.title = t('remove');
+}
+
+function refresh() {
+  const any = items.length > 0, done = items.filter(it => it.result), todo = items.filter(needsWork);
+  document.body.classList.toggle('has-items', any);
+  $('empty').hidden = any;
+  $('viewer').hidden = $('queue').hidden = $('bar').hidden = !any;
+  const largest = Math.max(1, ...items.map(it => it.file.size));
+  items.forEach(it => renderRow(it, largest));
+
+  $('count').textContent = num(items.length);
+  const inSum = done.reduce((n, it) => n + it.file.size, 0), outSum = done.reduce((n, it) => n + it.result.blob.size, 0);
+  $('totalSizes').textContent = done.length ? t('summary', { out: size(outSum), in: size(inSum) }) : '';
+  $('totalChange').textContent = done.length ? change(inSum, outSum) : '';
+
+  // One filled button at a time: convert while there is work, download once there is none.
+  const allDone = !todo.length && !batch;
+  $('convert').hidden = allDone;
+  $('convert').disabled = zipping;
+  $('convert').textContent = batch ? t('cancel') : todo.length === items.length ? t('convertAll') : t('convertN', { n: num(todo.length) });
+  $('convert').classList.toggle('primary', !batch);
+  $('zip').classList.toggle('primary', allDone);
+  $('zip').disabled = !done.length || Boolean(batch) || zipping;
+  $('clear').disabled = Boolean(batch) || zipping;
+  renderStage();
+}
+function say(message) { $('status').textContent = message; }
+
+// ---- Converting ----
+
+async function work(it) {
+  if (it.running) { it.again = true; return; }
+  it.running = true;
+  refresh();
+  do {
+    it.again = false;
+    const key = keyOf(it), settings = effective(it);
+    let result = null, error = null;
+    try { result = await convert(it.file, settings); } catch (e) { error = e.code || 'memory'; }
+    if (!items.includes(it)) return;
+    if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+    it.result = result; it.error = error; it.key = key;
+    it.outUrl = result ? URL.createObjectURL(result.blob) : null;
+  } while (it.again && needsWork(it));
+  it.running = false;
+  refresh();
+}
+
+// The selected image follows the settings by itself, so their effect is visible right away.
+function livePreview(delay = 250) {
+  clearTimeout(live);
+  if (!selected || batch) return;
+  const it = selected;
+  live = setTimeout(() => { if (items.includes(it) && needsWork(it)) work(it); }, delay);
+}
+
+$('convert').addEventListener('click', async () => {
+  if (batch) { batch.stop = true; return; }
+  const list = items.filter(needsWork), me = batch = { stop: false };
+  let next = 0, finished = 0;
+  $('progress').hidden = false; $('progress').max = list.length; $('progress').value = 0;
+  say(t('progress', { i: num(0), n: num(list.length) }));
+  refresh();
+  await Promise.all(Array.from({ length: poolSize }, async () => {
+    while (!me.stop && next < list.length) {
+      const it = list[next++];
+      if (items.includes(it)) await work(it);
+      $('progress').value = ++finished;
+      if (!me.stop) say(t('progress', { i: num(finished), n: num(list.length) }));
+    }
+  }));
+  batch = null;
+  $('progress').hidden = true;
+  say(me.stop ? t('stopped') : t('finished', { ok: num(list.filter(it => it.result && items.includes(it)).length), n: num(list.length) }));
+  refresh();
+  livePreview();
+});
+
+function download(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$('zip').addEventListener('click', async () => {
+  zipping = true; say(t('zipping')); refresh();
+  try {
+    const used = new Set();
+    const files = items.filter(it => it.result).map(it => {
+      const original = outName(it);
+      let name = original, i = 2;
+      while (used.has(name.toLowerCase())) name = original.replace(/\.webp$/i, `-${i++}.webp`);
+      used.add(name.toLowerCase());
+      return { name, blob: it.result.blob };
+    });
+    download(await makeZip(files), 'webp-studio.zip');
+    say('');
+  } catch { say(t('err_zip')); }
+  zipping = false; refresh();
+});
+$('clear').addEventListener('click', () => { items.forEach(release); items = []; say(''); select(null); });
+
+// ---- Comparison stage ----
+
+let zoom = 'fit', pan = [0, 0], split = 50;
+
+function renderStage() {
+  const stage = $('stage'), it = selected;
+  if (!it) return;
+  const r = it.result, before = $('before'), after = $('after');
+  if (before.getAttribute('src') !== it.url) before.src = it.url;
+  if (r && after.getAttribute('src') !== it.outUrl) after.src = it.outUrl;
+  if (!r) after.removeAttribute('src');
+  const iw = r?.iw || before.naturalWidth, ih = r?.ih || before.naturalHeight;
+  const w = r?.w || iw, h = r?.h || ih;
+  // A divider only makes sense when both pictures have the same shape.
+  const sameShape = !r || Math.abs(iw / ih - w / h) < .02 * (w / h) && !(Number(effective(it).padding) > 0);
+  stage.classList.toggle('pair', Boolean(r) && !sameShape);
+  stage.classList.toggle('only-before', !r);
+  stage.classList.toggle('zoomed', zoom !== 'fit');
+  stage.classList.toggle('busy', it.running);
+
+  const box = [stage.clientWidth / (r && !sameShape ? 2 : 1), stage.clientHeight];
+  const place = (img, pw, ph) => {
+    const scale = zoom === 'fit' ? Math.min(box[0] / pw, box[1] / ph, 1) : zoom;
+    const mx = Math.max(0, (pw * scale - box[0]) / 2), my = Math.max(0, (ph * scale - box[1]) / 2);
+    const x = Math.max(-mx, Math.min(mx, pan[0])), y = Math.max(-my, Math.min(my, pan[1]));
+    img.style.width = pw * scale + 'px'; img.style.height = ph * scale + 'px';
+    img.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+    return [x, y];
+  };
+  if (w && h) {
+    if (sameShape) { pan = place(before, w, h); place(after, w, h); }
+    else { place(before, iw, ih); place(after, w, h); }
+  }
+  const cut = !r || !sameShape ? null : split, rtl = document.documentElement.dir === 'rtl';
+  const left = cut === null ? '' : `inset(0 ${100 - cut}% 0 0)`, right = cut === null ? '' : `inset(0 0 0 ${cut}%)`;
+  $('layerBefore').style.clipPath = rtl ? right : left;
+  $('layerAfter').style.clipPath = rtl ? left : right;
+  $('seam').style.left = split + '%';
+  $('seam').hidden = cut === null;
+  $('split').value = split; $('split').disabled = cut === null;
+  $('sizeBefore').textContent = size(it.file.size);
+  $('sizeAfter').textContent = r ? size(r.blob.size) : '';
+  $('tagAfter').hidden = !r;
+  document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom === String(zoom))));
+}
+$('before').addEventListener('load', renderStage);
+new ResizeObserver(renderStage).observe($('stage'));
+$('split').addEventListener('input', () => { split = Number($('split').value); renderStage(); });
+document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+  zoom = b.dataset.zoom === 'fit' ? 'fit' : Number(b.dataset.zoom);
+  pan = [0, 0];
+  renderStage();
+}));
+$('stage').addEventListener('pointerdown', e => {
+  if (e.button || $('stage').classList.contains('only-before') && zoom === 'fit') return;
+  const stage = $('stage'), rect = stage.getBoundingClientRect(), start = [e.clientX, e.clientY], from = pan;
+  const moveSeam = !stage.classList.contains('pair') && (zoom === 'fit' || Boolean(e.target.closest('#seam')));
+  const move = m => {
+    if (moveSeam) split = Math.max(0, Math.min(100, (m.clientX - rect.left) / rect.width * 100));
+    else pan = [from[0] + m.clientX - start[0], from[1] + m.clientY - start[1]];
+    renderStage();
+  };
+  stage.setPointerCapture(e.pointerId);
+  move(e);
+  stage.addEventListener('pointermove', move);
+  const end = () => { stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerup', end); stage.removeEventListener('pointercancel', end); };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+});
+
+// ---- Getting files in: buttons, folder, drop anywhere, paste ----
+
+for (const id of ['choose', 'addMore']) $(id).addEventListener('click', () => $('files').click());
+$('folder').addEventListener('click', () => $('folderFiles').click());
+$('folder').hidden = !('webkitdirectory' in $('folderFiles')) || matchMedia('(pointer: coarse)').matches;
+for (const id of ['files', 'folderFiles']) $(id).addEventListener('change', e => { add([...e.target.files]); e.target.value = ''; });
+
+async function filesFrom(entry) {
+  if (entry.isFile) return [await new Promise((ok, no) => entry.file(ok, no))];
+  const reader = entry.createReader(), out = [];
+  for (;;) {
+    const chunk = await new Promise((ok, no) => reader.readEntries(ok, no));
+    if (!chunk.length) return out;
+    for (const child of chunk) out.push(...await filesFrom(child));
+  }
+}
+let dragDepth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types ?? [])].includes('Files');
+addEventListener('dragenter', e => { if (hasFiles(e)) { dragDepth++; document.body.classList.add('dragging'); } });
+addEventListener('dragleave', e => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener('drop', async e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0; document.body.classList.remove('dragging');
+  const files = [...e.dataTransfer.files];
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.some(x => x.isDirectory)) return add(files);
+  const found = await Promise.all(entries.map(x => filesFrom(x).catch(() => [])));
+  add(found.flat());
+});
+addEventListener('paste', e => { const files = [...(e.clipboardData?.files ?? [])]; if (files.length) { e.preventDefault(); add(files); } });
+
+// ---- Language, theme, start ----
+
+function localize() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
+  document.querySelectorAll('[data-hint]').forEach(e => { e.placeholder = t(e.dataset.hint); });
+  document.querySelectorAll('[data-side]').forEach(b => { if (b.dataset.side) b.textContent = num(b.dataset.side).replace(/[٬,]/g, ''); });
+  // The help article exists in one language per page.
+  const article = document.querySelector('.seo-content');
+  article.hidden = article.lang !== lang;
+  renderPresets();
+  showSettings();
+  refresh();
+}
+// The language link opens the other page; with images loaded it switches in place so they are not lost.
+$('lang').addEventListener('click', e => {
+  if (!items.length) return;
+  e.preventDefault();
+  lang = lang === 'fa' ? 'en' : 'fa';
+  say('');
+  localize();
+});
+$('theme').addEventListener('click', () => save('dark', document.documentElement.classList.toggle('dark')));
+
+localize();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register(new URL('./sw.js', import.meta.url)).catch(console.warn);
+}
