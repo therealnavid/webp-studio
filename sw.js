@@ -1,8 +1,8 @@
 // Raise the version whenever a file below changes.
-const CACHE = 'webp-studio-v2.0.0';
+const CACHE = 'webp-studio-v2.1.0';
 const ASSETS = ['./', './index.html', './en/', './en/index.html', './style.css', './app.js', './engine.js', './worker.js', './converter.js', './zip.js', './i18n.js',
   './vendor/webp_enc.js', './vendor/webp_enc.wasm', './fonts/vazirmatn-arabic-wght-normal.woff2', './fonts/vazirmatn-latin-wght-normal.woff2',
-  './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+  './demo-before.jpg', './demo-after.webp', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 const FIXED = /\/(vendor|fonts)\//; // large files that never change within a version
 
 self.addEventListener('install', e => e.waitUntil(

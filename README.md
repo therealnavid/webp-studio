@@ -9,6 +9,7 @@ Convert JPG and PNG to WebP online, compress images in bulk, resize product phot
 ## Features
 
 - Parallel batch conversion. Add images by dropping them anywhere, pasting, or choosing files or a folder; download one by one or as a ZIP.
+- A real before/after sample on the start screen, and quick presets for product, category, icon and banner images.
 - Live before/after preview with a divider and zoom. The selected image is converted again whenever a setting changes.
 - Lossy, lossless and automatic compression (automatic tries both for PNG and SVG graphics and keeps the smaller file).
 - Quality, size limit, longest side, custom width and height; fit, center crop, padding and stretch; optional upscaling prevention.

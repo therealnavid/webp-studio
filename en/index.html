@@ -14,9 +14,13 @@
 <meta property="og:title" content="Free Online WebP Converter &amp; Image Optimizer | WebP Studio">
 <meta property="og:description" content="Convert JPG and PNG to WebP, compress and resize images in bulk, and remove simple logo backgrounds. Free, browser-based processing with no image uploads.">
 <meta property="og:url" content="https://therealnavid.github.io/webp-studio/en/">
-<meta property="og:image" content="https://therealnavid.github.io/webp-studio/icon-512.png">
+<meta property="og:image" content="https://therealnavid.github.io/webp-studio/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Before and after sample of a WebP conversion in WebP Studio">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://therealnavid.github.io/webp-studio/og-en.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "WebP Studio", "url": "https://therealnavid.github.io/webp-studio/en/", "description": "Convert JPG and PNG to WebP, compress and resize images in bulk, and remove simple logo backgrounds. Free, browser-based processing with no image uploads.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (modern web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}, "inLanguage": "en"}</script>
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icon.svg">
@@ -44,6 +48,17 @@
       </div>
       <small data-t="formats">JPG, PNG, SVG, BMP, GIF, AVIF, WebP and anything else your browser can open</small>
     </div>
+    <figure id="demo">
+      <div id="demoFrame">
+        <img src="../demo-before.jpg" width="1000" height="667" alt="" draggable="false" fetchpriority="high">
+        <img src="../demo-after.webp" width="1000" height="667" alt="" draggable="false" class="demoAfter">
+        <div class="demoSeam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+        <input type="range" id="demoSplit" min="0" max="100" value="50" data-label="demoLabel" aria-label="Divider between the original and the WebP sample">
+        <p class="tag tagBefore"><span data-t="demoBefore">Original JPG</span> <b data-bytes="154751"></b></p>
+        <p class="tag tagAfter"><span data-t="demoAfter">WebP</span> <b data-bytes="19768"></b></p>
+      </div>
+      <figcaption><strong id="demoSaved"></strong> <span data-t="demoHint">Drag the divider. One side is the original JPG, the other is the WebP this tool made with default settings.</span></figcaption>
+    </figure>
   </section>
 
   <section id="viewer" hidden>
@@ -92,59 +107,61 @@
   </fieldset>
 
   <div class="field">
-    <label for="presets" data-t="presets">Start from</label>
-    <div class="presetRow"><select id="presets"></select><button id="deletePreset" class="icon" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <span data-t="presets">Start from</span>
+    <div class="chips" id="presetChips"></div>
     <button id="savePreset" class="text" type="button" data-t="savePreset">Save these settings</button>
   </div>
 
-  <details open>
-    <summary data-t="compressionSection">Quality and size</summary>
-    <fieldset class="field">
-      <legend data-t="encoding">Compression</legend>
-      <div class="segments">
-        <label><input type="radio" name="encoding" value="auto"><span data-t="encAuto">Automatic</span></label>
-        <label><input type="radio" name="encoding" value="lossy"><span data-t="encLossy">Lossy</span></label>
-        <label><input type="radio" name="encoding" value="lossless"><span data-t="encLossless">Lossless</span></label>
-      </div>
-      <small id="encodingHelp">Photos are compressed by quality. For PNG and SVG graphics the lossless version is tried too and the smaller one is kept.</small>
-    </fieldset>
-    <div id="qualityField"><label class="field"><span data-t="quality">Quality</span><output id="qualityOut"></output><input type="range" id="quality" min="1" max="100"></label></div>
-    <label class="field"><span data-t="target">Size limit for each image</span><span class="unit"><input type="number" inputmode="numeric" id="target" min="0" data-hint="none" placeholder="None"><small data-t="kb">KB</small></span></label>
-  </details>
-
-  <details open>
-    <summary data-t="dimensionsSection">Dimensions</summary>
-    <label class="field"><span data-t="maxSide">Longest side</span><span class="unit"><input type="number" inputmode="numeric" id="maxSide" min="0" max="16383" data-hint="free" placeholder="No limit"><small data-t="px">px</small></span></label>
+  <div id="qualityField"><label class="field"><span data-t="quality">Quality</span><output id="qualityOut"></output><input type="range" id="quality" min="1" max="100"></label></div>
+  <div class="field">
+    <span data-t="maxSide">Longest side</span><span class="unit"><input type="number" inputmode="numeric" id="maxSide" min="0" max="16383" data-hint="free" placeholder="No limit"><small data-t="px">px</small></span>
     <div class="sides"><button type="button" data-side="800">800</button><button type="button" data-side="1200">1200</button><button type="button" data-side="1600">1600</button><button type="button" data-side="1920">1920</button><button type="button" data-side="" data-t="free">No limit</button></div>
-    <div class="two"><label class="field"><span data-t="width">Width</span><span class="unit"><input type="number" inputmode="numeric" id="width" min="0" max="16383" data-hint="auto" placeholder="Auto"><small data-t="px">px</small></span></label><label class="field"><span data-t="height">Height</span><span class="unit"><input type="number" inputmode="numeric" id="height" min="0" max="16383" data-hint="auto" placeholder="Auto"><small data-t="px">px</small></span></label></div>
-    <label class="field" id="modeField"><span data-t="mode">When the shape is different</span><select id="mode"><option value="fit" data-t="fit">Keep whole image</option><option value="crop" data-t="crop">Crop from centre</option><option value="pad" data-t="pad">Add empty space</option><option value="stretch" data-t="stretch">Stretch</option></select></label>
-    <label class="field"><span data-t="padding">Inner margin</span><output id="paddingOut"></output><input type="range" id="padding" min="0" max="40"></label>
-    <label class="check"><input type="checkbox" id="noUpscale"><span data-t="noUpscale">Never enlarge small images</span></label>
-  </details>
+  </div>
+  <label class="field"><span data-t="target">Size limit for each image</span><span class="unit"><input type="number" inputmode="numeric" id="target" min="0" data-hint="none" placeholder="None"><small data-t="kb">KB</small></span></label>
 
-  <details>
-    <summary data-t="backgroundSection">Background</summary>
-    <label class="field"><span data-t="removeBg">Remove background colour</span><select id="removeBg"><option value="none" data-t="off">Off</option><option value="auto" data-t="autoColor">Detect from corners</option><option value="white" data-t="white">White</option><option value="black" data-t="black">Black</option><option value="custom" data-t="custom">Choose colour</option></select></label>
-    <div id="removeOptions" hidden>
-      <label class="field swatch" id="removeColorField"><span data-t="removeColor">Colour to remove</span><input type="color" id="removeColor"></label>
-      <label class="field"><span data-t="tolerance">Colour tolerance</span><output id="toleranceOut"></output><input type="range" id="tolerance" min="0" max="100"></label>
-      <label class="field"><span data-t="feather">Edge softness</span><output id="featherOut"></output><input type="range" id="feather" min="0" max="100"></label>
-      <label class="check"><input type="checkbox" id="edgeOnly"><span data-t="edgeOnly">Only areas touching the image edge</span></label>
-      <small data-t="removeHelp">Works by colour, for plain backgrounds. It does not recognise subjects.</small>
+  <details id="more">
+    <summary><span data-t="more">More settings</span><span id="moreCount"></span></summary>
+    <div class="moreGroup">
+      <h3 data-t="encoding">Compression</h3>
+      <fieldset class="field">
+        <div class="segments">
+          <label><input type="radio" name="encoding" value="auto"><span data-t="encAuto">Automatic</span></label>
+          <label><input type="radio" name="encoding" value="lossy"><span data-t="encLossy">Lossy</span></label>
+          <label><input type="radio" name="encoding" value="lossless"><span data-t="encLossless">Lossless</span></label>
+        </div>
+        <small id="encodingHelp">Photos are compressed by quality. For PNG and SVG graphics the lossless version is tried too and the smaller one is kept.</small>
+      </fieldset>
     </div>
-    <label class="field"><span data-t="background">Fill behind the image</span><select id="background"><option value="transparent" data-t="transparent">Transparent</option><option value="white" data-t="white">White</option><option value="custom" data-t="custom">Choose colour</option></select></label>
-    <label class="field swatch" id="colorField" hidden><span data-t="outputColor">Fill colour</span><input type="color" id="color"></label>
-  </details>
-
-  <details>
-    <summary data-t="namingSection">File names</summary>
-    <div class="two">
-      <label class="field"><span data-t="prefix">Add before</span><input type="text" id="prefix" dir="auto"></label>
-      <label class="field"><span data-t="suffix">Add after</span><input type="text" id="suffix" dir="auto"></label>
+    <div class="moreGroup">
+      <h3 data-t="dimensionsSection">Dimensions</h3>
+      <div class="two"><label class="field"><span data-t="width">Width</span><span class="unit"><input type="number" inputmode="numeric" id="width" min="0" max="16383" data-hint="auto" placeholder="Auto"><small data-t="px">px</small></span></label><label class="field"><span data-t="height">Height</span><span class="unit"><input type="number" inputmode="numeric" id="height" min="0" max="16383" data-hint="auto" placeholder="Auto"><small data-t="px">px</small></span></label></div>
+      <label class="field" id="modeField"><span data-t="mode">When the shape is different</span><select id="mode"><option value="fit" data-t="fit">Keep whole image</option><option value="crop" data-t="crop">Crop from centre</option><option value="pad" data-t="pad">Add empty space</option><option value="stretch" data-t="stretch">Stretch</option></select></label>
+      <label class="field"><span data-t="padding">Inner margin</span><output id="paddingOut"></output><input type="range" id="padding" min="0" max="40"></label>
+      <label class="check"><input type="checkbox" id="noUpscale"><span data-t="noUpscale">Never enlarge small images</span></label>
     </div>
-    <label class="check"><input type="checkbox" id="slug"><span data-t="slug">Web-friendly names (lowercase, dashes)</span></label>
-    <label class="check"><input type="checkbox" id="numbering"><span data-t="numbering">Replace names with 001, 002, 003</span></label>
-    <p class="example"><span data-t="example">Example</span> <bdi id="nameExample"></bdi></p>
+    <div class="moreGroup">
+      <h3 data-t="backgroundSection">Background</h3>
+      <label class="field"><span data-t="removeBg">Remove background colour</span><select id="removeBg"><option value="none" data-t="off">Off</option><option value="auto" data-t="autoColor">Detect from corners</option><option value="white" data-t="white">White</option><option value="black" data-t="black">Black</option><option value="custom" data-t="custom">Choose colour</option></select></label>
+      <div id="removeOptions" hidden>
+        <label class="field swatch" id="removeColorField"><span data-t="removeColor">Colour to remove</span><input type="color" id="removeColor"></label>
+        <label class="field"><span data-t="tolerance">Colour tolerance</span><output id="toleranceOut"></output><input type="range" id="tolerance" min="0" max="100"></label>
+        <label class="field"><span data-t="feather">Edge softness</span><output id="featherOut"></output><input type="range" id="feather" min="0" max="100"></label>
+        <label class="check"><input type="checkbox" id="edgeOnly"><span data-t="edgeOnly">Only areas touching the image edge</span></label>
+        <small data-t="removeHelp">Works by colour, for plain backgrounds. It does not recognise subjects.</small>
+      </div>
+      <label class="field"><span data-t="background">Fill behind the image</span><select id="background"><option value="transparent" data-t="transparent">Transparent</option><option value="white" data-t="white">White</option><option value="custom" data-t="custom">Choose colour</option></select></label>
+      <label class="field swatch" id="colorField" hidden><span data-t="outputColor">Fill colour</span><input type="color" id="color"></label>
+    </div>
+    <div class="moreGroup">
+      <h3 data-t="namingSection">File names</h3>
+      <div class="two">
+        <label class="field"><span data-t="prefix">Add before</span><input type="text" id="prefix" dir="auto"></label>
+        <label class="field"><span data-t="suffix">Add after</span><input type="text" id="suffix" dir="auto"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="slug"><span data-t="slug">Web-friendly names (lowercase, dashes)</span></label>
+      <label class="check"><input type="checkbox" id="numbering"><span data-t="numbering">Replace names with 001, 002, 003</span></label>
+      <p class="example"><span data-t="example">Example</span> <bdi id="nameExample"></bdi></p>
+    </div>
   </details>
   <p class="privacy" data-t="privacy">Images never leave your device. No uploads, no tracking.</p>
 </aside>

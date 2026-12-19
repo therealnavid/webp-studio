@@ -1,5 +1,7 @@
 export const en = {
   title: 'Free online WebP converter and image optimizer',
+  demoHint: 'Drag the divider. One side is the original JPG, the other is the WebP this tool made with default settings.', demoLabel: 'Divider between the original and the WebP sample', demoBefore: 'Original JPG', demoAfter: 'WebP',
+  more: 'More settings', changed: '{n} changed',
   lead: 'Drop photos anywhere on this page, paste them, or choose files. Everything happens on your device; nothing is uploaded.',
   choose: 'Choose images', folder: 'Choose a folder', formats: 'JPG, PNG, SVG, BMP, GIF, AVIF, WebP and anything else your browser can open',
   add: 'Add images', dropNow: 'Drop to add the images',
@@ -31,6 +33,8 @@ export const en = {
 };
 export const fa = {
   title: 'تبدیل آنلاین عکس به WebP و کاهش حجم تصاویر',
+  demoHint: 'خط وسط را بکشید. یک طرف JPG اصلی است و طرف دیگر WebP که همین ابزار با تنظیمات پیش‌فرض ساخته.', demoLabel: 'مرز بین نمونهٔ اصلی و WebP', demoBefore: 'JPG اصلی', demoAfter: 'WebP',
+  more: 'تنظیمات بیشتر', changed: '{n} تغییر',
   lead: 'عکس‌ها را هر جای صفحه رها کنید، جای‌گذاری (Paste) کنید یا از دستگاه انتخاب کنید. همه‌چیز روی دستگاه خودتان انجام می‌شود و چیزی آپلود نمی‌شود.',
   choose: 'انتخاب عکس', folder: 'انتخاب پوشه', formats: 'JPG، PNG، SVG، BMP، GIF، AVIF، WebP و هر فرمتی که مرورگرتان باز کند',
   add: 'افزودن عکس', dropNow: 'رها کنید تا اضافه شود',

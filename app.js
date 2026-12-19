@@ -40,7 +40,8 @@ const defaults = {
   prefix: '', suffix: '', numbering: false, slug: false,
 };
 const fields = Object.keys(defaults);
-const naming = ['prefix', 'suffix', 'numbering', 'slug']; // always shared, never need a new conversion
+const naming = ['prefix', 'suffix', 'numbering', 'slug'];
+const moreFields = ['encoding', 'width', 'height', 'mode', 'padding', 'noUpscale', 'removeBg', 'background', ...naming]; // always shared, never need a new conversion
 const builtins = {
   product: { width: 1000, height: 1000, mode: 'pad', target: 100 },
   category: { width: 400, height: 400, mode: 'pad', target: 30 },
@@ -94,7 +95,9 @@ function syncSettings() {
   show('removeOptions', s.removeBg !== 'none');
   show('removeColorField', s.removeBg === 'custom');
   show('scopeField', items.length > 1);
-  $('deletePreset').hidden = !presetValue.startsWith('custom:');
+  // Settings tucked under "More settings" that differ from the defaults, so they are not forgotten.
+  const changed = moreFields.filter(k => String(s[k]) !== String(defaults[k])).length;
+  $('moreCount').textContent = changed ? t('changed', { n: num(changed) }) : '';
   document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(String(s.maxSide) === b.dataset.side)));
   const sample = selected ?? items[0];
   $('nameExample').textContent = nameFor(sample?.file.name ?? 'My Photo.jpg', shared, sample ? items.indexOf(sample) : 0);
@@ -113,33 +116,52 @@ function settingsChanged(changes) {
 
 for (const k of fields) {
   const nodes = control(k).type === 'radio' ? document.querySelectorAll(`input[name="${k}"]`) : [control(k)];
-  nodes.forEach(n => n.addEventListener('input', () => settingsChanged({ [k]: readField(k) })));
+  nodes.forEach(n => n.addEventListener('input', () => { leavePreset(); settingsChanged({ [k]: readField(k) }); }));
 }
 document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => {
   $('maxSide').value = b.dataset.side;
+  leavePreset();
   settingsChanged({ maxSide: b.dataset.side });
 }));
 $('scopeAll').addEventListener('change', () => { if (selected) selected.override = null; showSettings(); refresh(); livePreview(); });
 $('scopeOne').addEventListener('change', () => { if (selected) selected.override = { ...shared }; showSettings(); refresh(); });
 
-function renderPresets() {
-  const p = $('presets');
-  p.replaceChildren(new Option('—', ''));
-  for (const k of Object.keys(builtins)) p.add(new Option(t(k), 'builtin:' + k));
-  for (const k of Object.keys(presets)) p.add(new Option(k, 'custom:' + k));
-  p.value = presetValue;
-  if (p.selectedIndex < 0) p.value = presetValue = '';
-  const name = presetValue.startsWith('custom:') ? presetValue.slice(7) : '';
-  $('deletePreset').hidden = !name;
-  $('deletePreset').setAttribute('aria-label', t('deletePreset', { name }));
-}
-$('presets').addEventListener('change', () => {
-  presetValue = $('presets').value;
-  const i = presetValue.indexOf(':'), type = presetValue.slice(0, i), name = presetValue.slice(i + 1);
-  if (i > 0) settingsChanged(normalize(type === 'builtin' ? builtins[name] : presets[name]));
+function applyPreset(value) {
+  presetValue = value;
+  const i = value.indexOf(':'), type = value.slice(0, i), name = value.slice(i + 1);
+  settingsChanged(normalize(type === 'builtin' ? builtins[name] : presets[name]));
   renderPresets();
   showSettings();
-});
+}
+function renderPresets() {
+  const box = $('presetChips'), chips = [];
+  const chip = (label, value) => {
+    const b = el('button', 'chip', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(value === presetValue));
+    b.addEventListener('click', () => applyPreset(value));
+    return b;
+  };
+  for (const k of Object.keys(builtins)) chips.push(chip(t(k), 'builtin:' + k));
+  for (const name of Object.keys(presets)) {
+    const x = el('button', 'chipRemove');
+    x.type = 'button';
+    x.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg>';
+    x.setAttribute('aria-label', t('deletePreset', { name }));
+    x.addEventListener('click', () => {
+      const { [name]: _, ...rest } = presets;
+      presets = rest;
+      if (presetValue === 'custom:' + name) presetValue = '';
+      save('presets', presets);
+      renderPresets();
+    });
+    const own = chip(name, 'custom:' + name);
+    chips.push(el('span', 'chipGroup' + (own.getAttribute('aria-pressed') === 'true' ? ' on' : ''), own, x));
+  }
+  box.replaceChildren(...chips);
+}
+// A preset stays highlighted until one of its values is changed by hand.
+function leavePreset() { if (presetValue) { presetValue = ''; renderPresets(); } }
 $('savePreset').addEventListener('click', () => { $('presetName').value = ''; $('presetDialog').showModal(); });
 $('presetDialog').addEventListener('close', () => {
   const name = $('presetName').value.trim();
@@ -150,12 +172,6 @@ $('presetDialog').addEventListener('close', () => {
   renderPresets();
 });
 $('presetCancel').addEventListener('click', () => $('presetDialog').close('cancel'));
-$('deletePreset').addEventListener('click', () => {
-  const { [presetValue.slice(7)]: _, ...rest } = presets;
-  presets = rest; presetValue = '';
-  save('presets', presets);
-  renderPresets();
-});
 $('reset').addEventListener('click', () => { presetValue = ''; settingsChanged(defaults); renderPresets(); showSettings(); });
 
 // ---- Images ----
@@ -249,8 +265,7 @@ function renderRow(it, largest) {
   if (it.override) parts.push(t('own'));
   detail.replaceChildren(...parts.map(p => el('span', '', p)));
 
-  // Track length = original size against the heaviest file; fill = what is left of it.
-  bar.style.setProperty('--in', Math.max(.02, it.file.size / largest));
+  // Fill = share of the original size that is left.
   bar.style.setProperty('--out', r ? Math.max(.01, Math.min(1, r.blob.size / it.file.size)) : 1);
   bar.classList.toggle('over', Boolean(r) && r.blob.size > it.file.size);
   bar.classList.toggle('done', Boolean(r));
@@ -471,6 +486,26 @@ addEventListener('drop', async e => {
 });
 addEventListener('paste', e => { const files = [...(e.clipboardData?.files ?? [])]; if (files.length) { e.preventDefault(); add(files); } });
 
+// ---- Start-screen sample ----
+
+function setDemo(value) {
+  const v = Math.max(0, Math.min(100, value));
+  $('demo').style.setProperty('--split', v + '%');
+  $('demoSplit').value = v;
+}
+$('demoSplit').addEventListener('input', () => setDemo(Number($('demoSplit').value)));
+$('demoFrame').addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const frame = $('demoFrame'), rect = frame.getBoundingClientRect();
+  const move = m => setDemo((m.clientX - rect.left) / rect.width * 100);
+  frame.setPointerCapture(e.pointerId);
+  move(e);
+  frame.addEventListener('pointermove', move);
+  const end = () => { frame.removeEventListener('pointermove', move); frame.removeEventListener('pointerup', end); frame.removeEventListener('pointercancel', end); };
+  frame.addEventListener('pointerup', end);
+  frame.addEventListener('pointercancel', end);
+});
+
 // ---- Language, theme, start ----
 
 function localize() {
@@ -483,6 +518,9 @@ function localize() {
   // The help article exists in one language per page.
   const article = document.querySelector('.seo-content');
   article.hidden = article.lang !== lang;
+  document.querySelectorAll('[data-bytes]').forEach(e => { e.textContent = size(Number(e.dataset.bytes)); });
+  const [demoIn, demoOut] = [...document.querySelectorAll('#demo [data-bytes]')].map(e => Number(e.dataset.bytes));
+  $('demoSaved').textContent = change(demoIn, demoOut);
   renderPresets();
   showSettings();
   refresh();
